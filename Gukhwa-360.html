@@ -753,23 +753,6 @@ function outfit(src,n,held=holding){
    g.putImageData(edge,x,615)
   }
  }
- if(!wearing&&n===0){
-  g.save()
-  g.clip(new Path2D('M253 376L272 354L325 350L350 377L320 412L288 432Z'))
-  g.drawImage(frames[0],0,0)
-  g.restore()
-  g.save()
-  const drawLine=(shape,tint,ink,width)=>{
-    const path=new Path2D(shape)
-    if(tint){g.fillStyle=tint;g.fill(path)}
-    g.strokeStyle=ink;g.lineWidth=width;g.stroke(path)
-  }
-  g.fillStyle='#f0e6da'
-  g.fill(new Path2D('M264 393L289 401L334 390L300 446L267 470L255 476L251 457L271 423Z'))
-  drawLine('M253 383Q264 405 284 424L303 399L284 403L267 369','#faf5e0','#64594d',1.5)
-  drawLine('M328 364C314 389 275 429 254 478Q262 473 267 466C285 440 331 398 344 380','#fcf6e4','#5f564b',1.65)
-  g.restore()
- }
  if(holding&&!wearing&&(n===2||n===6)){
   g.save();g.translate(150,330)
   const left=n===2
@@ -939,7 +922,87 @@ function outfit(src,n,held=holding){
  if(holding&&!wearing&&n===0){
   g.drawImage(outfit(frames[0],0,false),185,330,230,65,185,330,230,65)
  }
+ joinTunic(g,src,n,holding)
  lowerCache.set(key,f);return f
+}
+
+// Keep each pose's original upper body down to the top of its sash.
+// Continue the wrap and the side seams over the area normally under the belt.
+function joinTunic(g,src,n,held){
+ if(![0,1,7].includes(n))return
+ const depth=n===0?(wearing?135:139):126
+ g.save();g.translate(180,345)
+ if(held&&!wearing&&n===0){
+  // Use the unoccupied shirt beneath the original sleeves and censer.
+  g.save()
+  g.clip(new Path2D('M57 134H181L177 221H58Z'))
+  g.drawImage(outfit(frames[0],0,false),-180,-345)
+  g.restore()
+  g.drawImage(src,0,345,600,136,-180,0,600,136)
+  g.save()
+  g.clip(new Path2D('M-45 134H62L63 194L79 213L80 199Q83 174 118 172Q155 174 156 199L157 214L177 194L176 134H285V310H180L157 250Q119 265 79 250L52 310H-45Z'))
+  g.drawImage(src,-180,-345);g.restore()
+  const handle=new Path2D('M88 181C88 138 149 138 149 181')
+  g.strokeStyle='#62564a';g.lineWidth=4;g.stroke(handle)
+  g.strokeStyle='#998873';g.lineWidth=1;g.stroke(handle)
+  g.restore();return
+ }
+ if(held){
+  // Only replace the chest inside the arms. Keep the pot and fingers intact.
+  g.save()
+  const mask=wearing?['M94 50H151V134H94Z','M78 58H113V116H78Z','M130 58H164V118H130Z']:
+   ['M42 50H188L175 97L178 136H61L59 95Z','M62 54H145L153 130H65Z','M91 64H182L172 125H94Z']
+  g.clip(new Path2D(mask[n===7?2:n]))
+  g.drawImage(src,-180,-345);g.restore()
+ }else g.drawImage(src,0,345,600,depth,-180,0,600,depth)
+ if(held){g.restore();return}
+ {
+  const front=n===0,left=n===1
+  g.save()
+  const old=g.getImageData(180,345,240,260)
+  if(wearing){
+   g.clip(new Path2D(front?'M95 90H152L156 228H91Z':left?'M75 90H121L124 226H65Z':'M133 90H170L185 226H131Z'))
+
+  }
+  const body=front?'M60 139Q65 165 60 180L39 222Q37 225 37 230Q56 222 88 236Q120 251 155 233Q176 225 196 230L173 178Q171 163 177 139':
+   left?'M65 126Q71 151 65 167L37 229Q55 225 89 238Q120 253 151 235Q181 224 193 231L154 157L158 126':
+   'M92 126L94 162L51 240Q70 235 105 249Q138 263 164 250Q182 240 204 240L175 163L180 126'
+  const path=new Path2D(body)
+  const tone=g.createLinearGradient(0,depth,0,243)
+  tone.addColorStop(0,front?'#f0e6da':'#f2e7da');tone.addColorStop(.45,'#f3e9de');tone.addColorStop(1,'#efe4d8')
+  g.fillStyle=tone;g.fill(path)
+  g.strokeStyle='#564e45';g.lineWidth=1.65;g.stroke(path)
+  g.clip(path)
+  g.fillStyle='#c8b6a455'
+  g.fill(new Path2D(front?'M62 171Q114 173 158 145Q123 177 62 171M62 175Q110 209 172 171Q129 224 62 175M174 174Q168 192 128 225Q156 204 174 174M62 177L47 226L58 220Z':
+   left?'M68 160Q118 156 156 132Q126 164 68 160M66 165Q114 202 155 165Q122 220 66 165M64 173L48 227L56 217Z':
+   'M95 161Q149 161 180 133Q152 168 95 161M95 166Q147 207 175 165Q154 225 95 166M96 169L66 234L83 218Z'))
+  const edge=front?'M74 139L100 139Q85 160 62 176L62 165Z':left?'M66 125H81L67 158Z':'M122 125H148Q126 151 94 165L94 159Z'
+  g.fillStyle='#faf5e4';g.fill(new Path2D(edge))
+  g.strokeStyle='#65594b';g.lineWidth=1.45
+  g.stroke(new Path2D(front?'M74 139L62 165M100 139Q85 160 62 176M132 139L123 151M152 139L145 148':
+   left?'M81 125Q76 142 67 158':'M122 125Q109 146 94 159M148 125Q126 151 94 165'))
+  g.restore()
+  const merged=g.getImageData(180,345,240,260)
+  for(let y=depth;y<depth+13;y++){
+   const mix=(depth+13-y)/13
+   for(let x=0;x<240;x++){
+    const i=(y*240+x)*4,j=((depth-1)*240+x)*4
+    if(x>72&&x<164&&merged.data[i]>215&&old.data[j]>220&&old.data[j]-old.data[j+2]<42){
+     for(let k=0;k<3;k++){
+      const average=(old.data[j+k-4]+old.data[j+k]+old.data[j+k+4])/3
+      merged.data[i+k]+=mix*clamp(average-merged.data[i+k],-5,5)
+     }
+    }
+   }
+  }
+  for(let y=180;y<260;y++){
+   const a=clamp((y-180)/35,0,1)
+   for(let i=y*960;i<(y+1)*960;i++)merged.data[i]+=a*(old.data[i]-merged.data[i])
+  }
+  g.putImageData(merged,180,345)
+ }
+ g.restore()
 }
 
 const looseLayers=new Map()
@@ -1093,8 +1156,27 @@ function overhead(){
    clip(sleeves,arms)
   }
  }
- // Keep the same crown and hair anchors when the hands move.
- if(holding||!skirt)clip('M197 132H201C219 66 300 67 318 132H340L338 137H318Q321 167 302 195L304 234L309 241L260 259L211 241L216 234L214 196Q194 161 201 137H197Z',()=>g.drawImage(frames[8],-50,-390))
+ // The nape is behind the crown, opposite the hands and toes.
+ // Clear the original pin ends outside the turned head.
+ g.save();g.resetTransform()
+ for(const x of [242,362]){
+  const patch=g.getImageData(x,519,35,11),d=patch.data
+  for(let y=1;y<10;y++)for(let i=0;i<140;i++){
+   d[y*140+i]=d[i]*(1-y/10)+d[1400+i]*y/10
+  }
+  g.putImageData(patch,x,519)
+ }
+ g.restore()
+ g.save()
+ g.translate(259,168);g.rotate(Math.PI);g.scale(1.065,1.015);g.translate(-259,-168)
+ const hair=new Path2D('M259 79C205 79 190 119 199 176L211 226Q215 250 259 258Q301 250 308 224L319 167C328 112 302 79 259 79Z')
+ g.fillStyle='#706965';g.fill(hair);g.lineWidth=2;g.strokeStyle='#493e36';g.stroke(hair)
+ clip('M201 133C211 67 303 68 317 132L317 151Q311 182 300 193L302 235L308 241L260 258L212 241L216 235L215 194Q197 163 201 133Z',()=>g.drawImage(frames[8],-50,-390))
+ if(gear[0]){
+  g.strokeStyle='#56402a';g.lineWidth=4;g.stroke(new Path2D('M198 134H232M290 134H336'))
+  g.strokeStyle='#b79862';g.lineWidth=1;g.stroke(new Path2D('M198 134H232M290 134H336'))
+ }
+ g.restore()
  // Match the paper background of the individual sprite sheets.
  g.resetTransform()
  const pixels=g.getImageData(0,390,600,440),d=pixels.data
@@ -1114,7 +1196,7 @@ function renderPose(n,alpha){
   sc.drawImage(frames[n],230,1002,140,1,230,910+end,140,92-end)
   sc.drawImage(frames[n],210,1002,180,98,210,1002,180,98)
  }
- fallenHair(n)
+ if(n===8){sc.save();sc.translate(618,1116);sc.rotate(Math.PI);fallenHair(n);sc.restore()}else fallenHair(n)
  matchComplexion(src,n)
  if(hat)sc.drawImage(headwear(n),0,0)
  pen.globalAlpha=alpha
