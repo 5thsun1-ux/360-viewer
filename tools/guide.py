@@ -1,4 +1,4 @@
-"""Rebuild the interactive guide from Markdown using the v27 layout and captures."""
+"""Rebuild the interactive guide from Markdown using the approved layout and captures."""
 import json
 import re
 import subprocess
@@ -8,7 +8,7 @@ docs = ROOT / "docs"
 target = ROOT / "build/Gukhwa-360-Guide.html"
 source = (docs / target.name).read_text(encoding="utf-8")
 md = (docs / "Gukhwa-360-Guide.md").read_text(encoding="utf-8")
-body = subprocess.check_output(["pandoc","-f","gfm","-t","html5"],input=md.encode()).decode()
+body = subprocess.check_output(["pandoc","-f","gfm","-t","html5","--wrap=none"],input=md.encode()).decode()
 parts = re.split('<h2 id="[^"]+">', body)
 titles = re.findall('<h2 id="[^"]+">(.*?)</h2>',body,re.S)
 if len(titles) != 11:
