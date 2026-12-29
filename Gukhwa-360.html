@@ -190,6 +190,7 @@ function hairstyle(n,g,k){
  }
 }
 function toggleItem(j){cache.clear();lowerCache.clear()
+ complexionCache=new WeakMap();seamCache=new WeakMap()
  if(j===0){
   if(gear[0]){hat=false;restoreFlower=gear[1];gear[0]=false;gear[1]=false}
   else {gear[0]=true;gear[1]=restoreFlower}
@@ -949,6 +950,20 @@ function outfit(src,n,held=holding){
   function neutralRobe(){return outfit(dressed[n],n,false)}
   g.restore()
  }
+ // A lower-body mask must not punch through the outlines of the sleeves.
+ if(holding&&!wearing&&n!==0){
+  const sleeves=[
+   '',
+   'M-50 156H51L17 216L-6 255L-32 304H-50Z M152 154H293V307L211 328L170 314L112 267L159 223L172 218L157 193Z',
+   'M-62 158H45L54 220L34 240H-62Z M90 150H198V220H115L90 214Z',
+   'M-45 148H82L77 205L56 269L16 309H-45Z M172 153H275V268H220Z',
+   'M-50 153H46L44 245L6 310H-50Z M196 152H290V308H232L196 246Z',
+   'M-50 146H43V218L15 246H-50Z M178 152H288V305H232L188 202Z',
+   'M42 151H144L144 205L96 219H42Z M202 156H302V248H202Z',
+   'M-32 155H80L74 193L55 217L105 247L79 292H-32Z M195 152H286V248L222 236Z'
+  ][n]
+  g.save();g.translate(180,300);g.clip(new Path2D(sleeves));g.drawImage(src,-180,-300);g.restore()
+ }
  joinTunic(g,src,n,holding)
  lowerCache.set(key,f);return f
 }
@@ -1095,7 +1110,7 @@ function fallenHair(n){
 }
 
 // Match the visible skin to the original front before drawing the translucent veil.
-const complexionCache=new WeakMap()
+let complexionCache=new WeakMap()
 function skinMedian(data){
  const bins=Array.from({length:3},()=>new Uint32Array(256))
  let count=0
@@ -1200,9 +1215,193 @@ function overhead(){
  return cv
 }
 
+// Trace the garment seams in pose coordinates, before adding hair or headwear.
+let seamCache=new WeakMap()
+function finishSeams(src,n,held=holding,withSkirt=skirt){
+ const variant=+gear[0]+2*Number(gear[1])
+ const prev=seamCache.get(src)
+ if(prev&&prev.variant===variant){sc.putImageData(prev.image,prev.x,prev.y);return}
+ const [x,y,w,h]=n===8?[70,435,475,303]:[120,349,360,184]
+ // Both arm positions share a single neckline. Reuse its ink through
+ // the top of the shoulder, blending into the pose below it.
+ let neck
+ if(held&&n<8){
+  const neutral=(wearing?dressed:frames)[n]
+  const saved=sc.getImageData(x,y,w,h)
+  sc.drawImage(neutral,x,y,w,h,x,y,w,h)
+  finishSeams(neutral,n,false,true)
+  neck=sc.getImageData(x,y,w,54).data
+  sc.putImageData(saved,x,y)
+ }
+ const patch=sc.getImageData(x,y,w,h),d=patch.data,orig=d.slice()
+ // Restrict contrast recovery to shaded strokes, leaving flat fabric alone.
+ for(let row=2;row<h-2;row++)for(let col=2;col<w-2;col++){
+  const i=4*(w*row+col),l=orig[i+1]
+  if(l<60||l>215)continue
+  const surround=(orig[i-7]+orig[i+9]+orig[i+1-w*8]+orig[i+1+w*4*(n===0&&!wearing&&row<=128?Math.min(2,128-row):2)])/4
+  const ink=Math.min(31,Math.max(0,surround-l-5)*.47)
+  for(let j=0;j<3;j++)d[i+j]-=ink
+ }
+ sc.putImageData(patch,x,y)
+ sc.save();sc.translate(180,300);sc.lineJoin='round';sc.lineCap='round'
+ const stroke=(path,width=1.6,color='#625347')=>{
+  sc.lineWidth=width;sc.strokeStyle=color;sc.stroke(new Path2D(path))
+ }
+ const fill=(path,color)=>{sc.fillStyle=color;sc.fill(new Path2D(path))}
+ const ivory='#fbf6e5',cloth=wearing?'#ffecad':'#f2e7da'
+ const seam=wearing?'#927341':'#887364'
+ if(n===0&&!wearing){
+  // The two edges of the lapel run continuously from the collar to the sash.
+  const band=held?'M148 64Q163 77 163 82C143 112 118 148 102 181L78 181C93 144 124 102 148 64Z':
+   'M148 64L163 82Q127 134 99 184H74Q99 133 148 64Z'
+  // Erase only the old lines inside the garment, leaving the hair and neck intact.
+  fill('M72 85L88 71L116 111L152 72L165 87L149 119L113 166L80 166L98 135Z','#f2e8dc')
+  const crossing='M72 83L87 69Q96 94 114 112L101 132Q82 111 72 83Z'
+  fill(crossing,ivory)
+  stroke('M87 69L72 83M148 64L163 82',1.6)
+  fill(band,ivory)
+  stroke('M87 69Q96 94 115 112M72 83Q82 111 102 133',1.65)
+  stroke(held?'M148 64C124 102 93 144 78 181M163 82C143 112 118 148 102 181':
+    'M148 64Q99 133 74 184M163 82Q127 134 99 184',1.7)
+  stroke('M72 83Q52 92 41 108M163 82Q185 92 196 104',1.8)
+  stroke(held?'M41 108C29 123 29 131 17 155M196 104C208 120 208 132 218 155':
+    'M41 108Q24 127 2 155M196 104Q211 127 220 155',1.65)
+  stroke(held?'M60 119Q54 144 62 181M178 119Q185 145 175 181':
+   'M60 119Q48 152 61 185M178 119Q188 150 176 185',1.8)
+  stroke('M46 108Q54 119 59 130L63 116M172 112Q178 118 181 131L190 110',1.25,seam)
+ }else if(n===0){
+  stroke('M94 66L94 153M151 65L152 157M95 116L107 133M96 152L150 73M104 181L151 106',1.6)
+  stroke(held?'M81 76Q79 130 75 172M165 76L171 173M54 117Q62 140 59 167M188 117Q189 141 187 173':
+   'M81 76L77 173M165 76L170 172M53 122L53 169M188 121L189 174',1.55,seam)
+ }else if(n===1||n===7){
+  if(held&&!wearing){
+   if(n===1){
+    const band='M156 60C108 93 75 123 64 172L82 173Q105 112 166 74Z'
+    fill(band,ivory)
+   }else{
+    fill('M144 65Q171 108 114 171H137Q184 110 157 76Z',ivory)
+   }
+  }
+  if(!wearing){
+   if(n===1){
+    stroke(held?'M156 60C108 93 75 123 64 172M166 74Q105 112 82 173M75 104Q49 137 62 172M150 148L154 172':
+     'M156 60Q77 115 67 172M166 74Q98 118 81 172M75 104Q50 140 65 172M160 150L165 166',1.55)
+   }else{
+    stroke(held?'M144 65Q171 108 114 171M157 76Q184 110 137 171M174 101Q189 126 175 171M98 128L85 171':
+     'M144 65Q171 108 122 171M157 76Q184 110 146 171M174 101Q192 128 180 171M98 128L87 171',1.5)
+   }
+  }else if(n===1){
+   const trim=held?'M157 73Q130 88 130 171L113 171Q116 99 145 66':'M157 73Q136 91 138 171H121Q123 98 145 66'
+   fill(trim,ivory);stroke(trim.replace('L113 171','M113 171').replace('H121','M121 171').replace('L123 166','M123 166').replace('H130','M130 168'),1.45)
+   stroke(held?'M99 68Q77 111 68 156M88 75Q70 103 57 155':'M99 68Q83 100 76 155M88 75Q72 106 66 155',1.4)
+  }else{
+   const trim=held?'M83 75Q111 84 107 166L123 166Q127 95 97 63':'M83 75Q115 85 115 168H130Q128 88 97 63'
+   fill(trim,ivory);stroke(trim.replace('L113 171','M113 171').replace('H121','M121 171').replace('L123 166','M123 166').replace('H130','M130 168'),1.45)
+   stroke(held?'M151 73Q159 96 162 155M158 74Q168 106 170 155':'M151 73Q164 97 170 155M158 74Q175 105 181 155',1.4)
+  }
+ }else if(n===2||n===6){
+  if(n===2){
+   if(!wearing)stroke('M128 74Q88 79 64 119Q48 144 57 171',1.65)
+   else stroke(held?'M133 65Q72 77 57 168':'M133 65Q78 78 65 168',1.45)
+   stroke(held?wearing?'M79 155Q86 95 110 97Q135 97 135 155':'M87 161Q80 100 108 96Q127 92 133 122':
+    'M78 161Q84 95 110 96Q137 95 127 162',1.35,seam)
+  }else{
+   if(!wearing)stroke('M117 74Q157 82 176 115Q193 138 184 168',1.6)
+   else stroke(held?'M114 62Q166 79 175 169':'M114 62Q170 81 183 169',1.45)
+  }
+ }
+ if(!withSkirt&&!wearing){
+  if(n===0){
+   if(held){
+    fill('M78 180H102L80 213L68 222L65 211Z',ivory)
+    stroke('M78 180L65 211M102 180Q87 205 66 220',1.65)
+   }else stroke('M74 184L62 210M99 184Q86 205 62 220',1.55)
+  }
+  if(held){
+   if(n===1){
+    stroke('M150 148Q156 175 159 198L163 218',1.7)
+    stroke('M113 252L163 218',1.25,seam)
+   }
+   if(n===2){
+    stroke('M86 148Q87 185 91 214M91 220L77 231',1.55,seam)
+    stroke('M55 155Q63 181 54 207',1.55)
+   }
+   if(n===6){
+    stroke('M154 146Q146 180 146 210',1.55,seam)
+    stroke('M186 159Q181 179 184 201',1.55)
+   }
+   if(n===7){
+    fill('M94 168L110 164L135 172L146 172L170 160L174 180L156 178L128 195L94 210Z','#f3e9de')
+    stroke('M88 155Q94 173 94 210M175 164L174 178',1.55)
+    stroke('M137 216C137 171 191 171 191 216',3.6)
+   }
+  }
+  if(n===1||n===7){
+   const extension=n===1?(held?'M64 172L67 202Q72 189 82 173':'M67 172L67 202Q73 185 81 172'):
+    (held?'M122 157Q111 177 94 194V210Q125 193 145 157':'M122 171L94 204V210Q122 198 146 171')
+   fill(extension,ivory);stroke(extension,1.55)
+  }
+ }
+ if(wearing&&!withSkirt&&held){
+  if(n===0){
+   fill('M94 169H151V194H94Z','#f2e7da')
+   fill('M109 169H133L114 194H94V190Z',ivory)
+   stroke('M109 169L94 190M133 169L114 194M93 157V198M152 157V198',1.5)
+  }
+  if(n===1)stroke('M113 157L114 211M130 157L131 220M67 155L64 183',1.5)
+  if(n===7)stroke('M107 155L108 212M123 155L125 218M162 154L165 180',1.5)
+ }
+ if(held&&n>=3&&n<=5){
+  // Clear both old contours at the pose transition before inking one edge.
+  const edge=(line,left)=>{
+   sc.save()
+   const dir=left?-1:1
+   sc.clip(new Path2D('M-30 94H270V169H-30Z'))
+   stroke(line,17,cloth)
+   fill(line+' l'+(dir*50)+' 0 V94Z','#e1e1e1')
+   stroke(line,1.8,'#5f5146')
+   sc.restore()
+  }
+  if(n===3){
+   edge(wearing?'M56 94Q44 111 17 169':'M52 94C43 108 44 139 32 169',true)
+
+  }
+  if(n===4){
+   edge(wearing?'M49 94Q29 117 3 169':'M39 94C26 109 31 139 17 169',true)
+   edge(wearing?'M206 94Q216 125 234 169':'M185 94Q206 125 226 169',false)
+   if(!wearing)fill('M39 98L55 101L60 151H30Z',cloth)
+  }
+  if(n===5){
+   edge(wearing?'M193 94Q207 122 226 169':'M192 94Q204 117 228 169',false)
+   edge(wearing?'M50 94Q35 134 20 169':'M50 94Q44 142 33 169',true)
+  }
+ }
+ sc.restore()
+ if(held&&n>=3&&n<=5){
+  const result=sc.getImageData(x,y,w,h)
+  for(let r=94;r<=169;r++){
+   const mix=Math.min(1,(r-94)/11,(169-r)/12)
+   if(mix===1)continue
+   for(let j=(r-49)*w*4;j<(r-48)*w*4;j++)result.data[j]=d[j]*(1-mix)+result.data[j]*mix
+  }
+  sc.putImageData(result,x,y)
+ }
+ const image=sc.getImageData(x,y,w,h)
+ if(neck){
+  for(let j=0;j<neck.length;j++){
+   const r=Math.floor(j/(w*4))
+   const a=clamp((r-45)/8,0,1)
+   image.data[j]=neck[j]*(1-a)+image.data[j]*a
+  }
+  sc.putImageData(image,x,y)
+ }
+ seamCache.set(src,{variant,x,y,image})
+}
+
 function renderPose(n,alpha){
  const src=n===8?overhead():outfit(carry((wearing?dressed:frames)[n],n),n)
  sc.drawImage(src,0,0)
+ finishSeams(src,n)
  if(skirt&&(wearing||holding)&&n<8){
   const end=wearing&&holding?[90,92,86,90,90,90,86,91][n]:wearing?[82,89,84,87,88,88,84,88][n]:[76,88,81,85,79,85,81,86][n]
   sc.drawImage(frames[n],230,1002,140,1,230,910+end,140,92-end)
