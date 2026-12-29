@@ -447,7 +447,7 @@ function dressFeet(g,layer,n){
  [[43,85,67,93],[97,139,104,131]],
  [[44,82,64,92],[82,126,92,121]],
  [[50,97,71,104]],
- (wearing||holding)?[[31,72,56,85],[80,120,85,111]]:[[43,81,56,85],[88,123,85,111]]
+ wearing?[[31,72,56,85],[80,120,85,111]]:[[43,81,56,85],[88,123,85,111]]
  ][n]
  g.save();g.fillStyle='#e1e1e1';g.fillRect(75,890,450,208)
  g.drawImage(layer,210-offset,890,180,45,210-offset,890,180,45)
@@ -1503,10 +1503,81 @@ function frontOpening(){
  sc.restore()
  sc.putImageData(neckline,260,367)
 }
+// 315° uses one hip, knee and ankle registration in both arm poses.
+function threeQuarterWrap(){
+ sc.save();sc.translate(180,355)
+ const ink=(d,w=1.55,c='#675346')=>{sc.strokeStyle=c;sc.lineWidth=w;sc.lineJoin=sc.lineCap='round';sc.stroke(new Path2D(d))}
+ const paint=(d,c='#f2e8dd')=>{sc.fillStyle=c;sc.fill(new Path2D(d))}
+ const copy=(src,d)=>{sc.save();sc.clip(new Path2D(d));sc.drawImage(src,-180,-355);sc.restore()}
+ if(holding){
+  const base=outfit((wearing?dressed:frames)[7],7,false)
+  if(!wearing){
+   copy(base,'M94 95H169L176 132L191 184L199 225L211 257L218 274H246V735H20V271L54 248L60 212L90 181Z')
+   paint('M27 241L55 260L58 319L18 317Z','#e1e1e1')
+  }else{
+   copy(base,'M130 221L185 222L197 304L212 333H350V735H-100V344H117Z')
+  }
+ }
+ if(!wearing){
+  paint('M96 93L113 83L149 55L173 63L179 88L173 121Q138 152 94 154Z')
+  const lapel='M144 10Q171 57 94 136L94 155Q190 97 157 21Z'
+  paint(lapel,'#fcf7e9')
+  ink('M144 10Q171 57 94 136L94 155Q190 97 157 21')
+  ink('M174 46Q191 74 175 152M98 73Q89 100 89 116L94 155M138 61L144 66')
+  ink('M167 100L174 82',1.1,'#b39f8e')
+  if(holding){
+   const pose=carry(frames[7],7)
+   copy(pose,'M-8 111L72 113L73 150L130 201L131 226Q105 261 77 278L71 285L48 245H-8Z')
+   copy(pose,'M128 199L130 178L143 158L157 151L187 151L196 158L206 174L209 193L221 189L226 208Q225 253 213 272L195 225Q165 233 118 221Z')
+   paint('M13 224L34 224L61 274L46 273H13Z','#e1e1e1')
+   paint('M60 273L71 285L78 278L84 281L70 298L62 288Z','#798e8f')
+   paint('M78 277Q107 261 133 227L117 222Z','#e4d5c6')
+   paint('M93 166L110 182L84 165Z')
+   paint('M194 227Q211 222 222 207Q224 261 213 274Z')
+   paint('M134 229L129 240L151 240L174 232Z')
+   ink('M131 227Q164 240 195 225Q212 222 222 206',1.3)
+   ink('M12 160C16 196 46 258 71 286Q95 257 117 222Q146 235 165 231',1.5)
+   ink('M78 277Q106 264 133 227M191 226Q201 259 213 274Q224 267 224 215',1.55)
+   paint('M71 151L88 101L93 154L86 166Z','#6a635f')
+   ink('M89 102L94 155L86 166')
+   paint('M204 139L218 148L218 155L205 160Z')
+   paint('M225 198L235 190Q232 244 213 274Q228 252 224 216Z','#e6d8c8')
+   ink('M236 178Q236 229 213 274',1.5,'#826c5a')
+   ink('M72 150L87 101M72 150L130 199')
+   ink('M136 170C137 116 195 116 195 160',3.7,'#594b40')
+  }
+ }else{
+  paint('M131 74L157 61L167 82L171 115L132 132Z')
+  ink('M139 64L148 70',1.4)
+  paint('M131 72L137 79L131 96Z')
+  paint('M151 16Q161 67 131 105L131 131Q174 91 159 26Z','#fcf7e9')
+  ink('M151 16Q161 67 131 105L131 131Q174 91 159 26')
+  if(!holding){
+   paint('M165 44L170 46L198 262L192 259Z','#fcf7e9')
+   ink('M114 75L115 115L112 255M129 58Q133 173 129 257L120 535L114 635M170 50L194 236L237 535',1.55,'#826a50')
+  }else{
+   ink('M108 72L110 171M123 59L127 179M163 41L174 131M129 58L131 155',1.6)
+   ink('M137 167C137 114 184 114 184 160',3.4)
+   paint('M215 318Q230 308 231 273L250 336L216 338Z','#ffecac')
+   ink('M231 273L250 336',1.9)
+   paint('M198 278L205 299L211 355L194 319Z','#e1e1e1')
+   paint('M188 222L196 221L211 314L240 535H237L203 305Z','#faf5e4')
+   paint('M122 220L129 222L120 535L114 635H90L104 344L109 287Z','#faf5e4')
+   ink('M130 220L120 535L114 635M188 222L203 305L237 535M122 220Q114 273 104 344L90 635',1.55)
+  }
+ }
+  if(wearing){
+   const side=holding?"M188 222L203 305":"M190 236L201 290"
+   paint(side+"L245 622L265 620L223 321L210 310Z","#fbf6e7")
+   ink(side+"L245 622L265 620M223 319L265 620",1.5,"#76644d")
+  }
+ sc.restore()
+}
 function renderPose(n,alpha){
  const src=n===8?overhead():outfit(carry((wearing?dressed:frames)[n],n),n)
  sc.drawImage(src,0,0)
  finishSeams(src,n)
+ if(n===7&&!skirt)threeQuarterWrap()
  if(n===0){if(!wearing&&!holding)balanceTunic(src);if(!skirt||!wearing)frontOpening()}
  if(n===4&&holding&&!wearing)rearCenserSleeves(sc)
  if(skirt&&(wearing||holding)&&n<8){
@@ -1523,7 +1594,7 @@ function renderPose(n,alpha){
 function draw(){
  let a=mod(angle),i=Math.floor(a),t=a-i
  pen.globalAlpha=1;pen.fillStyle='#e1e1e1';pen.fillRect(0,0,600,972)
- pen.save();pen.clip(new Path2D('M0 17H520V153H551V565L454 694L520 786V970H0Z'))
+ pen.save();pen.clip(new Path2D((i===7||(i===6&&t>0))&&wearing&&!skirt?'M0 17H520V153H551V565L463 694L520 786V970H0Z':'M0 17H520V153H551V565L454 694L520 786V970H0Z'))
  renderPose(i,1);if(t)renderPose((i+1)%8,t);if(topMix)renderPose(8,topMix)
  pen.restore()
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===(topMix>.5?8:Math.round(a)%8)))

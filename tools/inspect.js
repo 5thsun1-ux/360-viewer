@@ -24,6 +24,11 @@
     }
    }
   }
+  if(n===7&&!wearing&&!skirt){
+   const legs=pen.getImageData(210,523,180,419).data
+   if(!holding)necks[40]=legs
+   else if(legs.some((v,j)=>v!==necks[40][j]))throw Error("315-degree legs moved "+h)
+  }
   if(n===0&&!wearing){
    const chest=pen.getImageData(240,251,112,92).data
    if(skirt)frontChest[k]=chest
