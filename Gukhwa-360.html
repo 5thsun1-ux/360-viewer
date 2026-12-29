@@ -341,12 +341,6 @@ function carry(src,n){
  g.beginPath();g.moveTo(0,n===8?300:345);g.lineTo(548,n===8?300:345);g.lineTo(548,704);g.lineTo(456,832);g.lineTo(457,841);g.lineTo(518,910);g.lineTo(507,960);g.lineTo(500,1110);g.lineTo(0,1110);g.closePath();g.clip()
  g.fillStyle='#e1e1e1';g.fillRect(0,300,550,810)
  g.translate(300,173);g.scale(wearing&&n===7?1.59:1.71,1.71)
- if(n===8){
-  g.save();g.beginPath();g.rect(-43,347,86,45);g.clip()
-  g.drawImage(sheet,cx-143,cy+3,286,536,-143,3,286,536);g.restore()
-  g.translate(0,wearing?508:516);g.scale(1,-1)
-  g.beginPath();g.rect(-142,125,284,wearing?223:225);g.clip()
- }
  g.drawImage(sheet,cx-143,cy+3,286,536,-143,3,286,536)
  g.restore()
  let store=g.getImageData(0,300,550,810),p=store.data
@@ -364,22 +358,10 @@ function carry(src,n){
  'M247 520C250 444 368 453 371 517L398 522L395 532H371L352 607L357 633L306 650L255 627L265 580L245 530H225V515Z'
  ][n]
  g.save()
- if(n===8){
-  g.save()
-  g.translate(110,390)
-  g.fillStyle=wearing?'#ffeaa9':'#f0ce8c'
-  g.beginPath();g.moveTo(140,230);g.quadraticCurveTo(186,137,243,231);g.lineTo(256,303);g.quadraticCurveTo(248,364,190,362);g.quadraticCurveTo(133,353,133,299);g.fill()
-  g.beginPath();g.moveTo(119,wearing?291:304);g.lineTo(279,wearing?291:304);g.lineTo(279,323);g.lineTo(119,323);g.fill()
-  g.restore()
-  g.translate(-9,98)
-  g.clip(new Path2D('M250 519Q254 474 307 473Q357 473 369 521L391 525L391 527H367L351 611L350 629L310 647L266 628L259 581L249 529L243 526Z'))
- }else g.clip(new Path2D(cut))
+ g.clip(new Path2D(cut))
  g.drawImage(src,0,0);g.restore()
  if(!gear[0]){g.save()
- if(n===8){
-   g.translate(-9,98);g.translate(150,370);g.translate(160,190);g.scale(1.06,1.09);g.translate(-160,-190);g.drawImage(straight[8],0,0)
-   if(gear[1]){g.resetTransform();g.translate(-9,98);g.beginPath();g.rect(255,578,103,65);g.clip();g.drawImage(src,0,0)}
- }else hairstyle(n,g,false)
+ hairstyle(n,g,false)
  g.restore()}
  
  if(n===7&&wearing){g.fillStyle="#e1e1e1";g.beginPath();g.moveTo(450,813);g.lineTo(460,826);g.lineTo(471,861);g.lineTo(450,850);g.fill()}
@@ -535,7 +517,7 @@ function outfit(src,n,held=holding){
  p.fillStyle='#e1e1e1';p.fillRect(0,0,850,1122)
  p.save();if(!holding&&n!==8){const a=[51,43,53,46,44,48,69,61][n],b=[183,179,160,179,196,190,180,193][n];p.beginPath();p.moveTo(180+a,490);p.lineTo(180+b,490);p.lineTo(180+b,561);p.lineTo(540,782);p.lineTo(540,1100);p.lineTo(0,1100);p.lineTo(0,782);p.lineTo(180+a,561);p.closePath();p.clip()}
  if(n!==8)p.drawImage(trousers,sx-141,sy-2,282,bottom-sy+2,300-wide*141+(n===2?-19:n===6?21:0)+(!holding&&!wearing&&n===7?24:0),waist-2,282*wide-(!holding&&!wearing&&n===7?35:0),1082-waist)
- else p.drawImage(trousers,704,1171,271,284,140,521,327,280)
+
  p.restore()
  const start=(holding?[482,477,475,477,478,477,474,473]:[485,473,472,476,476,476,472,472])[n]
  const opening= n===8?null:new Path2D((holding?[
@@ -597,9 +579,7 @@ function outfit(src,n,held=holding){
  const w=456,h=1100-top,base=g.getImageData(72,top,w,h),v=base.data,q=p.getImageData(72,top,w,h).data
  for(let j=0;j<q.length;j+=4)if(q[j]>207&&Math.abs(q[j]-q[j+2])<8)q[j]=q[j+1]=q[j+2]=225
  const slit=(holding?[[105,140,91,158],[77,115,55,135],[71,82,49,63],null,null,null,[169,180,180,196],[129,161,115,188]]:[[104,141,91,158],[85,121,54,137],[69,76,49,64],null,null,null,[171,179,180,194],[127,154,117,195]])[n]
- const cover=layer.getContext('2d'),outline=new Path2D(holding?
- 'M10 25H385V397H10Z M87 234 Q84 214 122 162 Q138 136 154 141 Q184 110 201 121 Q227 111 252 141 Q268 135 288 164 Q329 221 309 252 Q288 302 266 309 L251 259 L241 342 L201 361 L158 342 L146 267 L143 309 Q108 294 87 234 Z':
- 'M28 38H374V165 L272 129 Q204 45 146 129 L28 159 Z M28 235 L132 185 L143 193 L167 236 L161 247 L186 260 L208 265 L240 257 L259 248 L251 237 L278 187 L354 238 L379 232 V414 H28Z')
+ const cover=layer.getContext('2d')
  const ends=new Int32Array(w)
  if(wearing&&n!==8)for(let col=0;col<w;col++){
   for(let y=1000;y>935;y--){
@@ -611,19 +591,6 @@ function outfit(src,n,held=holding){
  for(let i=0;i<w*h;i++){
   let j=i*4,r=v[j],a=v[j+1],b=v[j+2],x=i%w+72,y=top+Math.floor(i/w)
   const gold=r-b>52&&r-a>(wearing?29:17)&&a-b>15
-  if(n===8){
-   if(wearing){
-    if(gold&&r>130){let L=(a-200)*.63;v[j]=109+L;v[j+1]=135+L;v[j+2]=139+L}
-   }else{
-    const X=x-100,Y=y-385
-    if(holding){
-     if(cover.isPointInPath(outline,X,Y,"evenodd")&&Y>25&&Y<400)v[j]=v[j+1]=v[j+2]=225
-    }else if(cover.isPointInPath(outline,X,Y)){
-     for(let k=0;k<3;k++)v[j+k]=q[j+k]
-    }
-   }
-   continue
-  }
   const X=x-180
   const pot=holding&&((n===0&&X>74&&X<167)||(n===1&&X>15&&X<106)||(n===7&&X>120&&X<209)||(n===2&&X<60)||(n===6&&X>176))&&y>[522,515,450,0,0,0,450,507][n]&&y<609&&r<151&&Math.abs(r-b)<46&&a-r<14
   if(wearing&&(n===2||n===6)){
@@ -1006,8 +973,8 @@ function fallenHair(n){
  }
  if(gear[1]&&(n===2||n===6)){g.save();const {matrix,args}=placements[n];g.setTransform(matrix);paint(g,...args);g.restore()}
  if(n===8){
-  g.translate(holding?-7:0,holding?308:210)
-  g.translate(159,190);g.scale(holding?1.15:1.04,1.02);g.translate(-159,-190)
+  g.translate(0,210)
+  g.translate(159,190);g.scale(1.04,1.02);g.translate(-159,-190)
   g.clip(new Path2D('M103 189H215L204 269L187 290H126L111 250Z'))
   g.drawImage(straight[8],0,0)
  }
@@ -1086,32 +1053,70 @@ function matchComplexion(src,n){
  complexionCache.set(src,{image,style})
 }
 
+// Overhead coordinates are shared by both arm poses. Feet always point down.
+const overheadCache=new Map()
+function overhead(){
+ const key=[wearing,skirt,holding,...gear].join()
+ if(overheadCache.has(key))return overheadCache.get(key)
+ const cv=c.cloneNode(),g=cv.getContext('2d')
+ g.fillStyle='#e1e1e1';g.fillRect(0,0,600,1122)
+ g.translate(50,390)
+ const clip=(d,paint)=>{
+  g.save();g.clip(new Path2D(d));paint();g.restore()
+ }
+ const base=()=>g.drawImage((wearing?dressed:frames)[8],-50,-390)
+ const arms=()=>g.drawImage(carrying[+wearing],650,1180,318,310,-43,-55,553.32,539.4)
+ const pose=holding?arms:base
+ if(skirt){
+  // Reuse the same hem and shoes below the hands.
+  if(!holding)clip('M-45 0H470V114H511V260H425V378H-45Z',base)
+  else{
+
+   g.save();g.translate(0,3);g.scale(1,.973);g.beginPath();g.rect(0,0,510,384);g.clip();arms();g.restore()
+  }
+  clip('M218 378H296V425H218Z',()=>g.drawImage(frames[8],-50,-390))
+ }else{
+  // The ninth pants sprite includes both cuffs, socks and shoes.
+  g.drawImage(trousers,704,1171,271,284,96,126,326,304)
+  if(wearing){
+   const coat=holding?
+    'M0 0H480V366H346L316 293L300 228H215L200 293L166 368H0Z':
+    'M-40 0H510V290H440V365H337L289 222H219L157 365H0Z'
+   clip(coat,pose)
+  }else if(!holding){
+   clip('M-30 128L52 153L123 142L186 128L203 125L284 128L335 133L453 179L512 200V246L399 232L329 182L296 224H216L185 181L98 217L-30 233Z',base)
+  }
+  if(holding){
+   const sleeves=wearing?
+    'M199 115Q135 154 137 190Q133 318 205 294C222 330 294 331 312 294Q375 314 376 188Q377 153 312 113L307 226L288 282C281 256 237 254 229 284L206 221Z':
+    'M204 141Q176 144 146 208Q128 245 194 314L211 315Q257 367 314 315Q333 318 371 242Q391 189 320 140L277 218L320 223L291 280Q264 245 230 281L200 220L216 236Z'
+   clip(sleeves,arms)
+  }
+ }
+ // Keep the same crown and hair anchors when the hands move.
+ if(holding||!skirt)clip('M197 132H201C219 66 300 67 318 132H340L338 137H318Q321 167 302 195L304 234L309 241L260 259L211 241L216 234L214 196Q194 161 201 137H197Z',()=>g.drawImage(frames[8],-50,-390))
+ // Match the paper background of the individual sprite sheets.
+ g.resetTransform()
+ const pixels=g.getImageData(0,390,600,440),d=pixels.data
+ for(let i=0;i<d.length;i+=4){
+  if(d[i]>214&&d[i]<239&&Math.abs(d[i]-d[i+2])<7)d[i]=d[i+1]=d[i+2]=225
+ }
+ g.putImageData(pixels,0,390)
+ overheadCache.set(key,cv)
+ return cv
+}
+
 function renderPose(n,alpha){
- const src=outfit(carry((wearing?dressed:frames)[n],n),n)
+ const src=n===8?overhead():outfit(carry((wearing?dressed:frames)[n],n),n)
  sc.drawImage(src,0,0)
  if(skirt&&(wearing||holding)&&n<8){
   const end=wearing&&holding?[90,92,86,90,90,90,86,91][n]:wearing?[82,89,84,87,88,88,84,88][n]:[76,88,81,85,79,85,81,86][n]
   sc.drawImage(frames[n],230,1002,140,1,230,910+end,140,92-end)
   sc.drawImage(frames[n],210,1002,180,98,210,1002,180,98)
  }
- if(n===8&&!holding&&(wearing||!skirt)){
-   sc.save()
-   if(!wearing){
-    sc.fillStyle='#e1e1e1';sc.fillRect(253,735,105,78)
-    sc.fillStyle='#f3ece4';sc.lineWidth=2;sc.strokeStyle='#554d47'
-    for(const p of ['M277 735Q277 754 274 771L275 771L305 771L303 735','M313 735L308 771L338 771Q334 751 335 735']){
-     const path=new Path2D(p);sc.fill(path);sc.save();sc.beginPath();sc.rect(262,735,86,34);sc.clip();sc.stroke(path);sc.restore()
-    }
-   }else{
-    sc.fillStyle='#f3ece4';sc.fillRect(274,761,63,9)
-    sc.strokeStyle='#554d47';sc.lineWidth=2;sc.stroke(new Path2D('M274 761V770M306 761V770M337 761V770'))
-   }
-   sc.drawImage(frames[8],255,770,100,45,255,770,100,45)
-   sc.restore()
- }
  fallenHair(n)
  matchComplexion(src,n)
- if(hat)sc.drawImage(headwear(n),0,n===8&&holding?98:0)
+ if(hat)sc.drawImage(headwear(n),0,0)
  pen.globalAlpha=alpha
  pen.drawImage(surface,0,135,600,972,skirt?0:n===2?13:n===6?-13:0,0,600,972)
 }
