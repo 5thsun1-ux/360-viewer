@@ -1572,6 +1572,108 @@ function threeQuarterWrap(){
   }
  sc.restore()
 }
+// Follow the ivory overlap from the chest around the right flank.
+// Draw in stage coordinates, below the loose hair and veil, inside the sleeve edges.
+function rightOverlap(n){
+ if(wearing||n<4||n>6||n===4&&skirt)return
+ sc.save()
+ sc.translate(180+(n===6&&!skirt?13:0),358)
+ const mask=d=>sc.clip(new Path2D(d))
+ const band=(outline,edges)=>{
+  sc.fillStyle='#fcf7e9';sc.fill(new Path2D(outline))
+  sc.lineCap='round';sc.lineJoin='round';sc.lineWidth=1.55;sc.strokeStyle='#695548'
+  sc.stroke(new Path2D(edges))
+ }
+ if(n===6){
+  if(skirt)mask('M55 0H200V114L55 116Z')
+  if(holding){
+   mask(skirt?'M154 37Q164 60 152 116H183V37Z':
+    'M139 37Q151 61 140 92Q134 113 134 154L166 165L169 107Q183 75 151 37Z')
+  }else{
+   mask(skirt?'M152 37Q172 84 185 113L192 118V37Z':
+    'M139 37Q156 82 171 112H181V37Z M95 117L111 119L123 160L82 183Z')
+  }
+  const dx=skirt?13:0
+  sc.translate(dx,0)
+  band('M136 20C178 86 145 116 82 144L82 165C153 134 197 99 143 24Z',
+       'M136 20C178 86 145 116 82 144M82 165C153 134 197 99 143 24')
+ }else if(n===5){
+  if(holding&&!skirt){
+   sc.strokeStyle='#695548';sc.lineWidth=1.55;sc.lineCap='round'
+   sc.stroke(new Path2D('M26 154Q36 196 51 222M171 113Q164 135 174 158L221 253Q232 236 239 212'))
+  }
+  mask(skirt?'M137 76L157 77L175 117H130Z':
+    'M126 90H163L171 110Q165 134 174 162L132 191Z')
+  const y=skirt?-23:0
+  sc.translate(0,y)
+  band('M176 116Q155 145 118 155V176Q158 165 176 138Z',
+       'M176 116Q155 145 118 155M118 176Q158 165 176 138')
+ }else{
+  mask(holding?'M125 146H175L187 188L120 225Z':'M120 151L175 151L195 200L120 225Z')
+  band('M195 159Q165 184 113 187V207Q164 203 195 177Z',
+       'M195 159Q165 184 113 187M113 207Q164 203 195 177')
+ }
+ sc.restore()
+}
+function finishSideEdges(n){
+ if(skirt||n<1||n>3)return
+ sc.save()
+ sc.translate(n===1?185:n===2?157:170,n===1?352:429)
+ const ink=(path,w=1.5,c='#685549')=>{sc.lineCap=sc.lineJoin='round';sc.lineWidth=w;sc.strokeStyle=c;sc.stroke(new Path2D(path))}
+ const fill=(path,c)=>{sc.fillStyle=c;sc.fill(new Path2D(path))}
+ const ivory='#fcf7e9',cloth='#f2e8dc'
+ if(n===1){
+  if(wearing){
+   const trim=holding?'M126 43Q105 76 109 125L125 125Q124 72 138 43Z':'M126 43Q114 76 118 129L133 129Q130 70 138 43Z'
+   sc.clip(new Path2D('M0 43H230V350H0Z'))
+   sc.save()
+   sc.clip(new Path2D(holding?'M62 83L120 38L111 188L93 192L78 142L60 133Z':'M64 79L122 42L119 154H63Z'))
+   fill('M46 40H120V148H46Z',cloth)
+   fill('M55 129Q83 61 138 25L132 48Q98 68 64 151Z',ivory)
+   ink('M55 129Q83 61 138 25M132 48Q98 68 64 151')
+   sc.restore()
+   ink(holding?'M75 78Q63 100 60 112':'M76 72Q64 92 58 123')
+   fill(trim,ivory)
+   ink(holding?'M126 43Q105 76 109 125M125 125Q124 72 138 43':'M126 43Q114 76 118 129M133 129Q130 70 138 43')
+   if(holding){
+    ink('M109 111L110 191M125 103L126 182M60 107L58 135')
+    fill('M55 143L67 144L60 160H51Z',ivory)
+    ink('M67 144L60 160M31 168C32 122 89 122 89 176',3.2,'#56483f')
+   }else{
+    fill('M53 116L65 116L60 232L27 324L17 324Q48 235 53 116Z',ivory)
+    ink('M66 115L60 232L29 317M118 118L120 236L125 320M133 114L138 262')
+   }
+  }else if(!holding){
+   fill('M62 114L79 114L62 153Z',ivory)
+   ink('M62 114V153L79 114')
+   ink('M153 108L159 119M149 149L186 213')
+  }else{
+   fill('M90 188L94 192L100 204L92 210Z',cloth)
+   fill('M30 246L46 244L40 249L30 249Z',cloth)
+   fill('M92 243L103 237L123 281L96 264Z','#e5d6c6')
+   ink('M90 211L158 166M86 243L102 237L135 296M93 244Q103 273 131 296')
+   ink('M5 222Q6 248 14 294Q21 289 33 247M4 225Q17 249 43 245Q62 248 86 243',1.45)
+   ink('M57 123L60 142M149 114L158 166')
+  }
+ }else if(!wearing&&n===2){
+  if(holding){
+   ink('M78 21Q87 61 76 94L82 111M110 23L114 86M47 141L115 86')
+   ink('M7 154Q14 175 50 171M48 141Q52 188 93 245Q129 208 166 119M47 171Q57 203 72 214')
+  }else ink('M72 177L69 202M141 154L139 213')
+ }else if(!wearing&&n===3&&holding){
+  fill('M66 141L88 128L83 155L66 147Z',cloth)
+  ink('M94 43Q76 136 42 187Q24 160 14 109M65 147L79 150Q148 195 208 149M207 149Q228 123 237 89')
+ }
+ sc.restore()
+}
+// An adjacent gold sleeve is baked into the empty space of the rear sprite.
+function clearRearFragment(){
+ sc.save()
+ sc.translate(0,135)
+ sc.fillStyle='#e1e1e1'
+ sc.fill(new Path2D('M0 570H40L141 696L105 766H0Z'))
+ sc.restore()
+}
 function renderPose(n,alpha){
  const src=n===8?overhead():outfit(carry((wearing?dressed:frames)[n],n),n)
  sc.drawImage(src,0,0)
@@ -1579,6 +1681,7 @@ function renderPose(n,alpha){
  if(n===7&&!skirt)threeQuarterWrap()
  if(n===0){if(!wearing&&!holding)balanceTunic(src);if(!skirt||!wearing)frontOpening()}
  if(n===4&&holding&&!wearing)rearCenserSleeves(sc)
+ rightOverlap(n);finishSideEdges(n);if(n===4&&!wearing&&!holding)clearRearFragment()
  if(skirt&&(wearing||holding)&&n<8){
   const end=wearing&&holding?[90,92,86,90,90,90,86,91][n]:wearing?[82,89,84,87,88,88,84,88][n]:[76,88,81,85,79,85,81,86][n]
   sc.drawImage(frames[n],230,1002,140,1,230,910+end,140,92-end)

@@ -10,6 +10,12 @@
   let dx=!skirt?(n===2?13:n===6?-13:0):0
   let mask=pen.getImageData(0,0,600,972).data
   let count=0;for(let j=0;j<mask.length;j+=4)if(mask[j+1]<172){count++;let x=(j/4)%600,y=(j/4/600)|0;if(x<2||x>597||y<2||y>969)throw Error("border "+h+" "+k+" "+n)}if(count<500)throw Error("empty")
+  if(n===4&&!wearing&&!holding){
+   const margin=pen.getImageData(42,585,56,165).data
+   for(let j=0;j<margin.length;j+=4){
+    if(margin[j]-margin[j+2]>25)throw Error("Detached rear sleeve "+h+" "+k)
+   }
+  }
   if(n===4&&holding&&!wearing){
    // Follow the exterior ink from each shoulder down to the cuff.
    for(const side of [-1,1]){
