@@ -10,6 +10,20 @@
   let dx=!skirt?(n===2?13:n===6?-13:0):0
   let mask=pen.getImageData(0,0,600,972).data
   let count=0;for(let j=0;j<mask.length;j+=4)if(mask[j+1]<172){count++;let x=(j/4)%600,y=(j/4/600)|0;if(x<2||x>597||y<2||y>969)throw Error("border "+h+" "+k+" "+n)}if(count<500)throw Error("empty")
+  if(n===4&&holding&&!wearing){
+   // Follow the exterior ink from each shoulder down to the cuff.
+   for(const side of [-1,1]){
+    let last=302+side*(hat?109:81)
+    for(let y=hat?335:255;y<=466;y++){
+     let edge=-1
+     for(let x=302+side*137;Math.abs(x-302)>60;x-=side){
+      if(mask[4*(y*600+x)+1]<175){edge=x;break}
+     }
+     if(edge<0||Math.abs(edge-last)>4)throw Error("Rear sleeve discontinuity "+h+" "+k+" "+side+" "+y)
+     last=edge
+    }
+   }
+  }
   if(n===0&&!wearing){
    const chest=pen.getImageData(240,251,112,92).data
    if(skirt)frontChest[k]=chest
