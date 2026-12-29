@@ -1366,10 +1366,9 @@ function finishSeams(src,n,held=holding,withSkirt=skirt){
    edge(wearing?'M56 94Q44 111 17 169':'M52 94C43 108 44 139 32 169',true)
 
   }
-  if(n===4){
-   edge(wearing?'M49 94Q29 117 3 169':'M39 94C26 109 31 139 17 169',true)
-   edge(wearing?'M206 94Q216 125 234 169':'M185 94Q206 125 226 169',false)
-   if(!wearing)fill('M39 98L55 101L60 151H30Z',cloth)
+  if(n===4&&wearing){
+   edge('M49 94Q29 117 3 169',true)
+   edge('M206 94Q216 125 234 169',false)
   }
   if(n===5){
    edge(wearing?'M193 94Q207 122 226 169':'M192 94Q204 117 228 169',false)
@@ -1398,10 +1397,48 @@ function finishSeams(src,n,held=holding,withSkirt=skirt){
  seamCache.set(src,{variant,x,y,image})
 }
 
+// Rear view: the sleeves belong to the arm pose, independent of the lower
+// garment. Trace each outer edge from the shoulder to the cuff in one pass.
+function rearCenserSleeves(g){
+ g.save()
+ g.translate(140,345)
+ g.lineJoin='round';g.lineCap='round'
+ function sleeve(right){
+  g.save()
+  if(right){g.translate(324,0);g.scale(-1,1)}
+  const start=right?100:96
+  const outer='M'+start+' 36C88 41 76 48 72 60C63 88 61 108 50 134C42 153 42 166 46 184C51 211 59 237 77 260'
+  const inner='M77 260Q91 216 110 177'
+  // Remove stray outlines outside the new contour. Keep the skirt or
+  // trousers below the cuff, including their original waist and hem.
+  g.fillStyle='#e1e1e1'
+  g.fill(new Path2D(outer+'H27V36Z'))
+  const edge=new Path2D(outer+'Q91 216 110 177Q99 119 '+start+' 36Z')
+  const tone=g.createLinearGradient(48,160,106,160)
+  tone.addColorStop(0,'#efe2d4');tone.addColorStop(.48,'#f4e9dc');tone.addColorStop(1,'#ede0d2')
+  g.fillStyle=tone;g.fill(edge)
+  g.save();g.clip(edge)
+  const shade=(d,c)=>{g.fillStyle=c;g.fill(new Path2D(d))}
+  shade('M96 40Q87 57 102 87L105 79Z','#d6c5b5')
+  shade('M48 169Q74 204 104 164Q75 214 48 169M50 178Q67 207 94 187Q69 212 50 178','#d7c6b6')
+  shade('M51 186Q59 211 85 232Q63 209 51 186M107 177Q86 208 79 251L111 231Z','#e1d2c3')
+  const line=(d,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(new Path2D(d))}
+  line('M52 176Q74 201 103 165M53 182Q68 205 90 191','#ac9989',1.35)
+  line('M54 192Q62 210 79 223M78 52Q93 63 95 106','#d1c0ae',1.2)
+  g.restore()
+  line(outer,'#57493f',1.95)
+  line(inner,'#776659',1.55)
+  g.restore()
+ }
+ sleeve(false);sleeve(true)
+ g.restore()
+}
+
 function renderPose(n,alpha){
  const src=n===8?overhead():outfit(carry((wearing?dressed:frames)[n],n),n)
  sc.drawImage(src,0,0)
  finishSeams(src,n)
+ if(n===4&&holding&&!wearing)rearCenserSleeves(sc)
  if(skirt&&(wearing||holding)&&n<8){
   const end=wearing&&holding?[90,92,86,90,90,90,86,91][n]:wearing?[82,89,84,87,88,88,84,88][n]:[76,88,81,85,79,85,81,86][n]
   sc.drawImage(frames[n],230,1002,140,1,230,910+end,140,92-end)
