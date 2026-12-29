@@ -1675,6 +1675,44 @@ function clearRearFragment(){
  sc.fill(new Path2D('M0 570H40L141 696L105 766H0Z'))
  sc.restore()
 }
+// Draw both shoulder caps underneath the hair. The sleeves turn down into
+// different poses, but the neckline and the hair are common to both.
+function rearShoulders(){
+ sc.save()
+ sc.translate(180,345)
+ sc.fillStyle='#e1e1e1'
+ sc.fillRect(10,4,220,35)
+ if(gear[0]&&gear[1]){
+  sc.drawImage(frames[4],190,185,220,171,10,-160,220,171)
+ }else{
+  sc.fillRect(16,-115,55,135)
+  sc.fillRect(176,-115,49,135)
+ }
+ function cap(right){
+  sc.save()
+  if(right){sc.translate(244,0);sc.scale(-1,1)}
+  const turn=wearing?(right?(holding?'C42 42 37 53 29 75':'C42 42 33 55 22 75'):(holding?'C45 42 39 57 30.5 75':'C47 42 43 56 34.5 75')):
+   holding?'C46 42 36 48 32 60':(right?'C40 45 35 59 23 75':'C49 43 49 59 42 75')
+  const outer='M82 25Q68 28 57 35'+turn
+  sc.fillStyle='#e1e1e1'
+  sc.fill(new Path2D(outer+'H8V16H82Z'))
+  const cloth=wearing?'#ffecab':'#f2e7d9'
+  const blend=sc.createLinearGradient(0,60,0,94)
+  blend.addColorStop(0,cloth);blend.addColorStop(1,cloth+'00')
+  sc.fillStyle=blend
+  sc.fill(new Path2D(outer+'L53 94L72 94L84 58Z'))
+  sc.strokeStyle=wearing?'#786044':'#57493f'
+  sc.lineWidth=1.9;sc.lineCap='round'
+  sc.stroke(new Path2D(outer))
+  if(!wearing){
+   sc.strokeStyle='#d1c0ae';sc.lineWidth=1.25
+   sc.stroke(new Path2D(holding?'M38 50Q48 59 51 79':'M50 45Q57 55 58 74'))
+  }
+  sc.restore()
+ }
+ cap(false);cap(true)
+ sc.restore()
+}
 function renderPose(n,alpha){
  const src=n===8?overhead():outfit(carry((wearing?dressed:frames)[n],n),n)
  sc.drawImage(src,0,0)
@@ -1682,6 +1720,7 @@ function renderPose(n,alpha){
  if(n===7&&!skirt)threeQuarterWrap()
  if(n===0){if(!wearing&&!holding)balanceTunic(src);if(!skirt||!wearing)frontOpening()}
  if(n===4&&holding&&!wearing)rearCenserSleeves(sc)
+ if(n===4)rearShoulders()
  rightOverlap(n);finishSideEdges(n);if(n===4&&!wearing&&!holding)clearRearFragment()
  if(skirt&&(wearing||holding)&&n<8){
   const end=wearing&&holding?[90,92,86,90,90,90,86,91][n]:wearing?[82,89,84,87,88,88,84,88][n]:[76,88,81,85,79,85,81,86][n]
