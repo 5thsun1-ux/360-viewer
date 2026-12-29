@@ -10,6 +10,11 @@
   let dx=!skirt?(n===2?13:n===6?-13:0):0
   let mask=pen.getImageData(0,0,600,972).data
   let count=0;for(let j=0;j<mask.length;j+=4)if(mask[j+1]<172){count++;let x=(j/4)%600,y=(j/4/600)|0;if(x<2||x>597||y<2||y>969)throw Error("border "+h+" "+k+" "+n)}if(count<500)throw Error("empty")
+  if(n===8){
+   const shoes=pen.getImageData(270,634,76,40).data
+   if(k<4)necks[32+k]=shoes
+   else if(shoes.some((v,j)=>v!==necks[28+k][j]))throw Error("Overhead shoes moved "+h+" "+k)
+  }
   if(n<8){
    const index=(k%4)*8+n
    const data=pen.getImageData(242+dx,194,114,66).data
