@@ -10,6 +10,21 @@
   let dx=!skirt?(n===2?13:n===6?-13:0):0
   let mask=pen.getImageData(0,0,600,972).data
   let count=0;for(let j=0;j<mask.length;j+=4)if(mask[j+1]<172){count++;let x=(j/4)%600,y=(j/4/600)|0;if(x<2||x>597||y<2||y>969)throw Error("border "+h+" "+k+" "+n)}if(count<500)throw Error("empty")
+  if(n===4&&!hat){
+   // Follow the ink all the way to the hair, including the previously
+   // untested shoulder notch above the first sleeve sample at y=255.
+   const shoulder=pen.getImageData(220,229,165,44).data
+   for(const side of [-1,1]){
+    let last=0
+    for(let radius=70;radius>=54;radius--){
+     const x=82+side*radius
+     let row=0
+     while(row<44&&shoulder[(row*165+x)*4+1]>180)row++
+     if(row>=44||last&&row>last+2)throw Error("Rear shoulder gap "+h+" "+k+" "+side+" "+radius)
+     last=row
+    }
+   }
+  }
   if(n===4&&!wearing&&!holding){
    const margin=pen.getImageData(42,585,56,165).data
    for(let j=0;j<margin.length;j+=4){
