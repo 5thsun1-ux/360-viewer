@@ -2,7 +2,13 @@
 
 정면 설정화와 시점별 그림을 겹쳐 회전하는 오프라인 2D 캐릭터 뷰어입니다. 수평 8방향과 위쪽 시점에서 의상, 머리 장식, 소품을 바꿀 수 있습니다.
 
-## 바로 사용하기
+## 웹에서 바로 열기
+
+**[국화 360° 뷰어 실행](https://5thsun1-ux.github.io/360-viewer/)** · [착용 상태 점검표](https://5thsun1-ux.github.io/360-viewer/Gukhwa-check.html) · [그림이 포함된 제작 가이드](https://5thsun1-ux.github.io/360-viewer/docs/Gukhwa-360-Guide.html)
+
+GitHub 파일 목록에서 HTML을 선택하면 소스 보기 화면이 열립니다. 위 링크를 사용하면 다운로드 없이 실행됩니다.
+
+## 오프라인에서 사용하기
 
 GitHub에서 **Code → Download ZIP**을 선택하고 압축을 푼 뒤 **Gukhwa-360.html**을 브라우저에서 여세요. 같은 폴더에 **Gukhwa-assets.js**가 있어야 합니다. 인터넷 연결은 필요 없습니다. 비교표와 HTML 가이드는 각각 단독으로 열 수 있습니다.
 
