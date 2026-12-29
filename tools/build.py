@@ -12,7 +12,7 @@ ORIGINAL = ROOT / "Gukhwa-360.html"
 DIST = ROOT / "build/Gukhwa-360.html"
 IMAGE = re.compile(r"data:image/(png|webp);base64,([A-Za-z0-9+/=]+)'")
 
-RELEASE_SHA256 = "706a3976da392ffbff2b2e1b0a80f7c91e2e0bae29207390ca6c568ed239bbbf"
+RELEASE_SHA256 = "7049891f35493d21159012247af54549a0e4ffd2f4ac30493d4c1e0ccb1f83ca"
 
 def unpack():
     names = IMAGE.findall(TEMPLATE.read_text(encoding="utf-8"))

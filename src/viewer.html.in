@@ -1433,10 +1433,80 @@ function rearCenserSleeves(g){
  g.restore()
 }
 
+const frontBalance=new WeakMap()
+function balanceTunic(src){
+ const prev=frontBalance.get(src)
+ const style=+gear[0]+2*Number(gear[1])
+ if(prev&&prev.style===style){sc.putImageData(prev.image,0,395);return}
+ const image=sc.getImageData(0,395,600,315),d=image.data,raw=d.slice()
+ const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+ // Register the underarms and waist to the centre of the trouser seam.
+ // Use the same relaxed sleeve on each side, keeping both hands inside the stage.
+ for(let y=395;y<710;y++){
+  const shift=3*ease((y-395)/100)*(1-ease((y-(skirt?479:560))/(skirt?37:53)))
+  const row=(y-395)*2400
+  for(let x=0;x<600;x++){
+   const dist=Math.abs(x-300)
+   const fold=ease((y-395)/52)*ease((dist-50)/15)*(skirt?1-ease((y-509)/31)*(1-ease((dist-95)/20)):1)
+   const left=300-dist-shift-22*ease((dist-90)/150)
+   const u=Math.max(0,x<300?left:Math.min(598,x-shift))
+   const v=Math.max(0,left)
+   const i=row+x*4,a=row+Math.floor(u)*4,b=row+Math.floor(v)*4
+   for(let k=0;k<4;k++){
+    const sample=raw[a+k]+(raw[a+k+4]-raw[a+k])*(u%1)
+    d[i+k]=x<=300?sample:sample*(1-fold)+fold*(raw[b+k]+(raw[b+k+4]-raw[b+k])*(v%1))
+   }
+  }
+ }
+ sc.putImageData(image,0,395)
+ frontBalance.set(src,{style,image})
+}
+function frontOpening(){
+ const neckline=sc.getImageData(260,367,85,28)
+ sc.save();sc.translate(170,285)
+ const fill=(p,c)=>{sc.fillStyle=c;sc.fill(new Path2D(p))}
+ const ink=(p,c='#695448',w=1.55)=>{sc.lineCap='round';sc.strokeStyle=c;sc.lineWidth=w;sc.stroke(new Path2D(p))}
+ // Carry the overlap through the original horizontal sprite boundary.
+ if(wearing){
+  const end=holding?211:240
+  sc.save()
+  sc.clip(new Path2D('M96 133H169V'+end+'H96Z'))
+  fill('M104 113H161L166 215Q138 232 101 231Z','#f2e8dc')
+  fill('M104 113H139L116.5 149L104 130Z','#fcf7e9')
+  ink('M104 130L117 149')
+  fill('M104 168L141.5 112H161V122L102 209Z','#fcf7e9')
+  ink('M104 168L141.5 112M161 121Q130 169 102 209')
+  ink('M133 207L158 175M155 207L164 196','#826d5e',1.35)
+  sc.restore()
+  if(holding){
+   ink('M104 92L102 244M161 90L164 244')
+  }else{
+   fill('M96 173L104 173L100 300L93 300Z','#fcf7e9')
+   fill('M162 173L169 173L174 300L168 300Z','#fcf7e9')
+   ink('M104 92Q103 198 100 298L79 693M161 89Q162 187 168 294L193 692','#816c55',1.55)
+  }
+ }else if(!holding){
+  sc.save()
+  sc.clip(new Path2D('M65 137H185V236H65Z'))
+  const sash=skirt&&sc.getImageData(235,489,120,32)
+  fill('M112 137H162L182 169L178 198L152 212Q119 232 76 233L85 192Z','#f2e8dc')
+  fill('M103 137H121L112 148Z','#fcf7e9')
+  ink('M104 137L112 148')
+  const band='M119 137Q87 188 74 235Q105 215 146.5 137Z'
+  fill(band,'#fcf7e9')
+  ink('M119 137Q87 188 74 235Q105 215 146.5 137')
+  ink('M136 211L159 174M157 207L174 185','#80695b',1.4)
+  if(sash)sc.putImageData(sash,235,489)
+  sc.restore()
+ }
+ sc.restore()
+ sc.putImageData(neckline,260,367)
+}
 function renderPose(n,alpha){
  const src=n===8?overhead():outfit(carry((wearing?dressed:frames)[n],n),n)
  sc.drawImage(src,0,0)
  finishSeams(src,n)
+ if(n===0){if(!wearing&&!holding)balanceTunic(src);if(!skirt||!wearing)frontOpening()}
  if(n===4&&holding&&!wearing)rearCenserSleeves(sc)
  if(skirt&&(wearing||holding)&&n<8){
   const end=wearing&&holding?[90,92,86,90,90,90,86,91][n]:wearing?[82,89,84,87,88,88,84,88][n]:[76,88,81,85,79,85,81,86][n]
