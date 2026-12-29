@@ -500,6 +500,58 @@ function dressFeet(g,layer,n){
  g.restore()
 }
 
+// Preserve the entire held pose. Only the sash and the skirt below the
+// hands are replaced, following the outlines of both cuffs and fingers.
+function frontWithCenser(g,src){
+ const pants=outfit(frames[0],0,false)
+ g.save();g.translate(135,300)
+ const below=new Path2D('M-135 280H34Q44 305 60 344Q67 365 74 374Q104 353 123 297Q145 308 164 301Q181 307 200 300Q217 355 245 374Q257 359 266 329L290 280H465V822H-135Z')
+ g.save();g.clip(below)
+ g.fillStyle='#e1e1e1';g.fillRect(-135,280,600,542)
+ g.clip(new Path2D('M85 292H242L255 450L305 790H24L75 430Z'))
+ g.drawImage(pants,-135,-300);g.restore()
+
+ g.lineWidth=1.9;g.lineCap='round';g.strokeStyle='#67584b'
+ g.stroke(new Path2D('M55 333Q67 365 74 373Q104 353 123 297Q145 308 164 301Q181 307 200 300Q217 355 245 373Q257 359 266 329'))
+
+ // Extend the original wrap to the waist without re-scaling the chest.
+ const upper=g.getImageData(235,456,130,22)
+ const panel=new Path2D('M105 156L111 222L106 237L124 256Q123 237 139 230Q146 217 163 217Q182 218 188 230Q204 235 204 257L221 237L217 220L224 156Z')
+ g.save();g.clip(panel)
+ const cloth=g.createLinearGradient(108,180,218,240)
+ cloth.addColorStop(0,'#f1e6d9');cloth.addColorStop(.65,'#f6ece1');cloth.addColorStop(1,'#e8d9c9')
+ g.fillStyle=cloth;g.fillRect(102,155,124,104)
+ g.fillStyle='#d9c8b76b'
+ g.fill(new Path2D('M110 219Q157 222 206 188Q172 218 110 219M108 225Q159 253 217 222Q169 265 108 225'))
+ const wrap=new Path2D('M135 156L110 213L110 221Q132 204 161 156')
+ g.fillStyle='#faf4df';g.fill(wrap)
+ g.strokeStyle='#776859';g.lineWidth=1.7;g.stroke(wrap)
+ g.strokeStyle='#b9a899';g.lineWidth=1.2;g.stroke(new Path2D('M193 158L169 196M208 170L190 191'))
+ g.restore()
+ g.strokeStyle='#5b5046';g.lineWidth=1.8
+ g.stroke(new Path2D('M104 156L111 222L106 237M224 156L217 220L221 237'))
+ // Preserve the full original chest and feather its diagonal folds
+ // downward into the replacement fabric where the sash used to start.
+ const blend=g.getImageData(235,456,130,35)
+ for(let y=0;y<35;y++){
+  const t=clamp((y-21)/13,0,1),a=(1-Math.cos(Math.PI*t))/2
+  for(let x=0;x<130;x++){
+   const slope=x<13?-.08:x<65?.56:x>114?.08:.7
+   const sx=clamp(x+Math.max(0,y-21)*slope,0,129)
+   const j=4*(y*130+x),k=4*(Math.min(21,y)*130+Math.floor(sx))
+   for(let c=0;c<3;c++){
+    const from=upper.data[k+c]+(sx%1)*(upper.data[k+c+(sx<129?4:0)]-upper.data[k+c])
+    blend.data[j+c]=from*(1-a)+blend.data[j+c]*a
+   }
+  }
+ }
+ g.putImageData(blend,235,456)
+ const handle=new Path2D('M132 236C132 180 194 180 194 235')
+ g.strokeStyle='#62564a';g.lineWidth=4;g.stroke(handle)
+ g.strokeStyle='#998873';g.lineWidth=1;g.stroke(handle)
+ g.restore()
+}
+
 function outfit(src,n,held=holding){
  const holding=held
  if(skirt)return src
@@ -507,6 +559,10 @@ function outfit(src,n,held=holding){
  if(lowerCache.has(key))return lowerCache.get(key)
  const f=c.cloneNode(),g=f.getContext('2d',{willReadFrequently:true})
  g.drawImage(src,0,0)
+ if(holding&&!wearing&&n===0){
+  frontWithCenser(g,src)
+  lowerCache.set(key,f);return f
+ }
  const waist=(holding?[524,516,517,534,526,531,518,518]:[524,513,516,531,528,531,516,513])[n]||405
  const sx=[162,504,831,165,505,841,166,506,840][n]
  const sy=[48,44,44,554,554,554,1073,1071,1180][n]
@@ -727,32 +783,6 @@ function outfit(src,n,held=holding){
   g.lineWidth=4;g.strokeStyle='#62564a';g.stroke()
   g.lineWidth=1;g.strokeStyle='#998873';g.stroke()
  }
- if(holding&&!wearing&&n===0){
-  const neutral=outfit(frames[0],0,false)
-  g.save();g.translate(180,345)
-  g.save();g.beginPath();g.rect(-22,121,284,248);g.clip()
-  g.fillStyle='#e1e1e1';g.fillRect(-22,121,284,248)
-  g.clip(new Path2D('M55 115H173L211 249L215 369H22L34 231Z'))
-  g.drawImage(neutral,-180,-345);g.restore()
-  g.save();g.clip(new Path2D("M-18 74H58L60 122H-18Z M180 74H257V122H179Z"));g.drawImage(src,162,419,275,76,-18,74,275,48);g.restore()
-  const arms=new Path2D('M-20 112H59L61 149L52 184Q64 192 79 214L80 199L87 189L103 177H135L154 193L159 214Q175 191 185 185L178 148L182 110H260V260L216 304L205 328Q174 304 157 250Q119 266 79 250Q60 303 29 331L16 300L-20 281Z')
-  g.save();g.translate(0,-29);g.clip(arms)
-  g.drawImage(src,160,495,280,185,-20,150,280,185)
-  g.restore()
-  g.beginPath();g.moveTo(89,159);g.bezierCurveTo(89,109,149,109,149,159)
-  g.lineWidth=4;g.strokeStyle='#62564a';g.stroke()
-  g.lineWidth=1;g.strokeStyle='#998873';g.stroke()
-  g.restore()
- }
- if(holding&&!wearing&&n===0){
-  for(const x of [180,355]){
-   const edge=g.getImageData(x,615,60,50),pixels=edge.data
-   for(let j=0;j<pixels.length;j+=4){
-    if(pixels[j]-pixels[j+2]>46&&pixels[j]-pixels[j+1]>18)pixels[j]=pixels[j+1]=pixels[j+2]=225
-   }
-   g.putImageData(edge,x,615)
-  }
- }
  if(holding&&!wearing&&(n===2||n===6)){
   g.save();g.translate(150,330)
   const left=n===2
@@ -919,9 +949,6 @@ function outfit(src,n,held=holding){
   function neutralRobe(){return outfit(dressed[n],n,false)}
   g.restore()
  }
- if(holding&&!wearing&&n===0){
-  g.drawImage(outfit(frames[0],0,false),185,330,230,65,185,330,230,65)
- }
  joinTunic(g,src,n,holding)
  lowerCache.set(key,f);return f
 }
@@ -932,21 +959,6 @@ function joinTunic(g,src,n,held){
  if(![0,1,7].includes(n))return
  const depth=n===0?(wearing?135:139):126
  g.save();g.translate(180,345)
- if(held&&!wearing&&n===0){
-  // Use the unoccupied shirt beneath the original sleeves and censer.
-  g.save()
-  g.clip(new Path2D('M57 134H181L177 221H58Z'))
-  g.drawImage(outfit(frames[0],0,false),-180,-345)
-  g.restore()
-  g.drawImage(src,0,345,600,136,-180,0,600,136)
-  g.save()
-  g.clip(new Path2D('M-45 134H62L63 194L79 213L80 199Q83 174 118 172Q155 174 156 199L157 214L177 194L176 134H285V310H180L157 250Q119 265 79 250L52 310H-45Z'))
-  g.drawImage(src,-180,-345);g.restore()
-  const handle=new Path2D('M88 181C88 138 149 138 149 181')
-  g.strokeStyle='#62564a';g.lineWidth=4;g.stroke(handle)
-  g.strokeStyle='#998873';g.lineWidth=1;g.stroke(handle)
-  g.restore();return
- }
  if(held){
   // Only replace the chest inside the arms. Keep the pot and fingers intact.
   g.save()

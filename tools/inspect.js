@@ -15,6 +15,14 @@
    if(skirt)frontChest[k]=chest
    else if(chest.some((v,j)=>v!==frontChest[k-2][j]))throw Error("Front tunic changed "+h+" "+k)
   }
+  if(n===0&&holding&&!wearing){
+   // Check both cuff tips below the former horizontal clipping line.
+   const cuffs=[206,377].map(x=>pen.getImageData(x,522,6,6).data)
+   if(skirt)window.cuffTips=cuffs
+   else cuffs.forEach((tip,i)=>{
+    if(tip.some((v,j)=>v!==window.cuffTips[i][j]))throw Error("Front cuff clipped "+h+" "+i)
+   })
+  }
   if(n===8){
    const shoes=pen.getImageData(270,634,76,40).data
    if(k<4)necks[32+k]=shoes
