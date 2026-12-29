@@ -3,13 +3,18 @@
  const change=(id,v)=>{let b=document.getElementById(id);if((b.ariaPressed==='true')!==!!v)b.click()}
  change('pin',wanted[0]);change('bloom',wanted[1]);change('hat',wanted[2]);change('coat',k&1);change('skirt',!(k&2));change('pot',k&4)
  if([+gear[0],+gear[1],+hat].join()!=wanted.join()||+wearing!=(k&1)||+skirt!=+!(k&2)||+holding!=+(k>=4))throw Error("state "+h+" "+k)
- if(!k){window.necks=[];window.grid=document.createElement('canvas');grid.width=9*200;grid.height=8*324}
+ if(!k){window.frontChest=[];window.necks=[];window.grid=document.createElement('canvas');grid.width=9*200;grid.height=8*324}
  let g=grid.getContext('2d'),flags=[]
  for(let n=0;n<9;n++){
   angle=n%8;topMix=+(n===8);draw()
   let dx=!skirt?(n===2?13:n===6?-13:0):0
   let mask=pen.getImageData(0,0,600,972).data
   let count=0;for(let j=0;j<mask.length;j+=4)if(mask[j+1]<172){count++;let x=(j/4)%600,y=(j/4/600)|0;if(x<2||x>597||y<2||y>969)throw Error("border "+h+" "+k+" "+n)}if(count<500)throw Error("empty")
+  if(n===0&&!wearing){
+   const chest=pen.getImageData(240,251,112,92).data
+   if(skirt)frontChest[k]=chest
+   else if(chest.some((v,j)=>v!==frontChest[k-2][j]))throw Error("Front tunic changed "+h+" "+k)
+  }
   if(n===8){
    const shoes=pen.getImageData(270,634,76,40).data
    if(k<4)necks[32+k]=shoes
