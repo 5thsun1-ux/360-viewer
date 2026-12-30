@@ -1,6 +1,6 @@
 ()=>{window.renderAudit=(h,k)=>{
  const wanted=[[1,1,0],[1,0,0],[0,0,0],[0,1,0],[1,0,1],[1,1,1]][h]
- const change=(id,v)=>{let b=document.getElementById(id);if((b.ariaPressed==='true')!==!!v)b.click()}
+ const change=(id,v)=>{let b=document.getElementById(id);if((b.getAttribute('aria-pressed')==='true')!==!!v)b.click()}
  change('pin',wanted[0]);change('bloom',wanted[1]);change('hat',wanted[2]);change('coat',k&1);change('skirt',!(k&2));change('pot',k&4)
  if([+gear[0],+gear[1],+hat].join()!=wanted.join()||+wearing!=(k&1)||+skirt!=+!(k&2)||+holding!=+(k>=4))throw Error("state "+h+" "+k)
  if(!k){window.frontChest=[];window.necks=[];window.grid=document.createElement('canvas');grid.width=9*200;grid.height=8*324}

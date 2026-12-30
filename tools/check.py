@@ -1,4 +1,4 @@
-"""Exercise all Gukhwa v27 combinations and create a local comparison report."""
+"""Exercise all Gukhwa Blue v8 combinations and create a local comparison report."""
 import base64
 import json
 import os
@@ -38,12 +38,12 @@ with sync_playwright() as pw:
         print(f"Checked {(hair+1)*72}/432")
     browser.close()
 
-# Keep the v27 release for the comparison baseline. Drop historical v26 crops.
+# Keep the Blue v8 release for the comparison baseline. Drop historical crops.
 html = (ROOT / "Gukhwa-check.html").read_text(encoding="utf-8")
 start = html.index("const sheets=") + len("const sheets=")
 old, length = json.JSONDecoder().raw_decode(html[start:])
 html = html[:start] + json.dumps(old[6:] + sheets) + html[start+length:]
-html = html[:html.index("<h2>")] + "<p>수정 전은 v27, 수정 후는 로컬 빌드입니다.</p>" + html[html.index("<dialog"):]
+html = html[:html.index('<section id="shoulder"')] + "<p>수정 전은 Blue v8, 수정 후는 로컬 빌드입니다.</p>" + '<div id=grid></div><p id=note></p>' + html[html.index("<dialog"):]
 (OUT / "Gukhwa-check.html").write_text(html, encoding="utf-8")
 (OUT / "errors.json").write_text(json.dumps(errors, ensure_ascii=False), encoding="utf-8")
 if errors:

@@ -2,6 +2,12 @@
 
 정면 설정화와 시점별 그림을 겹쳐 회전하는 오프라인 2D 캐릭터 뷰어입니다. 수평 8방향과 위쪽 시점에서 의상, 머리 장식, 소품을 바꿀 수 있습니다.
 
+## 2D 원화 색상 · Blue v8
+
+국화의 **속옷 깃, 국화 장식의 머리 리본, 치마 허리끈, 바지, 신발 바탕**은 모두 같은 청록색 `#94BCC1`(RGB 148, 188, 193)을 씁니다. 속옷 깃의 중간색을 기준으로 하며, 주름의 명암과 윤곽선, 신발의 금색 테두리는 유지합니다.
+
+[바지 차림 원화 9장](artwork/pants/) · [치마 차림 원화 9장](artwork/skirt/) · [색상 비교](https://5thsun1-ux.github.io/360-viewer/Gukhwa-check.html#blue)
+
 ## 웹에서 바로 열기
 
 **[국화 360° 뷰어 실행](https://5thsun1-ux.github.io/360-viewer/)** · [착용 상태 점검표](https://5thsun1-ux.github.io/360-viewer/Gukhwa-check.html) · [그림이 포함된 제작 가이드](https://5thsun1-ux.github.io/360-viewer/docs/Gukhwa-360-Guide.html)
@@ -16,8 +22,8 @@ GitHub에서 **Code → Download ZIP**을 선택하고 압축을 푼 뒤 **Gukhw
 
 | 파일 | 용도 |
 | --- | --- |
-| [Gukhwa-360.html](Gukhwa-360.html) | v27 뷰어 |
-| [Gukhwa-check.html](Gukhwa-check.html) | v26과 v27 비교, 48개 조합 × 9개 시점, 목 부분 확대 |
+| [Gukhwa-360.html](Gukhwa-360.html) | Blue v8 뷰어 |
+| [Gukhwa-check.html](Gukhwa-check.html) | 청록색 통일 전후 비교, 48개 조합 × 9개 시점, 목 부분 확대 |
 | [Gukhwa-360-Guide.html](docs/Gukhwa-360-Guide.html) | 그림을 포함한 대화형 제작 지시서 |
 | [Gukhwa-360-Guide.md](docs/Gukhwa-360-Guide.md) | 편집하거나 AI에 전달할 제작 지시서 |
 
@@ -66,4 +72,4 @@ Pandoc이 설치된 환경에서 docs/Gukhwa-360-Guide.md를 편집한 후 다�
 python tools/guide.py
 ```
 
-build/Gukhwa-360-Guide.html에 새 문서가 생성됩니다. 기존 가이드의 11개 장 순서와 v27 이미지 자료를 사용합니다. 새로운 캐릭터에 맞추려면 예시 이미지와 검사 좌표도 교체하세요. 모든 빌드 결과는 검토 후 배포본에 반영합니다.
+build/Gukhwa-360-Guide.html에 새 문서가 생성됩니다. 기존 가이드의 11개 장 순서와 Blue v8 이미지 자료를 사용합니다. 새로운 캐릭터에 맞추려면 예시 이미지와 검사 좌표도 교체하세요. 모든 빌드 결과는 검토 후 배포본에 반영합니다.
